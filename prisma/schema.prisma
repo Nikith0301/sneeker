@@ -1,0 +1,157 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+// generator client {
+//   provider = "prisma-client-js"
+//   output   = "../src/generated/prisma"
+// }
+
+// datasource db {
+//   provider = "postgresql"
+//   url      = env("DATABASE_URL")
+// }
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LeadStatus {
+  INVALID
+  VALID
+  CALLBACK
+  ENQUIRY
+}
+
+enum PayMethod {
+  CASH
+  ONLINE
+}
+
+enum OrderStatus {
+  COMPLETED
+  PENDING
+  CANCELLED
+}
+
+enum SourcePlatform {
+  WATTSAPP
+  B_P
+  CALLCENTER
+  OTHER
+}
+
+enum Services{
+  CLEANING
+  ELECTRIC
+  CAR_WASH
+  PLUMBING
+  NA
+}
+//WC_FDC
+//WC_LC
+//1_BHK_FDC
+//2_BHK_FDC
+//Plumbing
+
+//PVC -PLumbing visiting charge
+//PSR - Plumbing Service Repair
+//WLR -Water Leakage Repair
+
+// ELECTRIC
+// WS -Wiring Service
+// ES-Electrical Service
+// ER -Electrical Repair
+
+//Cleaning
+
+
+//Car Wash
+
+// CWS-Car Wash Service
+// CIS-Car Interior Service
+// CD-Car Detailing
+
+model Lead {
+  id          String          @id @default(uuid())
+  name        String?
+  phone       String          @unique
+  email       String?
+  lead_status LeadStatus?
+  source      SourcePlatform?
+  comments    String?
+  address     String?
+  pincode     String?
+  orders      Order[] // A lead can have many orders
+  createdAt   DateTime        @default(now())
+}
+
+model Order {
+  orderId String @id @default(uuid())
+  leadId  String
+
+  lead     Lead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  service  String?  //WCFDC||WS
+  subservice String?
+  date     DateTime
+  revenue  Float           @default(0)
+  vendor   Float           @default(0)
+  profit   Float           @default(0) // Revenue-Vendor
+  status   OrderStatus? // Ensure `OrderStatus` enum is defined
+  payment  PayMethod       @default(CASH)
+  discount Float           @default(0)
+
+  createdAt DateTime @default(now())
+}
+
+model Expense {
+  id       String    @id @default(uuid())
+  type     String?
+  amount   Float?
+  comments String?
+  date     DateTime?
+}
+
+
+// model Order {
+//   orderId String @id @default(uuid())
+//   leadId  String
+
+//   lead     Lead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
+//   service  ServiceInOrder? // 1:1 (optional if an order might not have a service initially)
+//   date     DateTime
+//   revenue  Float           @default(0)
+//   vendor   Float           @default(0)
+//   profit   Float           @default(0) // Revenue-Vendor
+//   status   OrderStatus? // Ensure `OrderStatus` enum is defined
+//   payment  PayMethod       @default(CASH)
+//   discount Float           @default(0)
+
+//   createdAt DateTime @default(now())
+// }
+
+// model ServiceInOrder {
+//   id          String  @id @default(uuid())
+//   orderId     String  @unique // must be unique to prevent multiple services from pointing to the same order.
+//   order       Order   @relation(fields: [orderId], references: [orderId])
+//   service     String  // e.g., "House Cleaning"
+//   subservice  String? // 1 BHK
+//   totalAmount Float?
+// }
+
+// model SubServiceInOrder {
+//   id        String         @id @default(uuid())
+//   serviceId String         @unique
+//   service   ServiceInOrder @relation(fields: [serviceId], references: [id])
+//   name      String // e.g., "Deep Cleaning"
+//   price     Float
+// }
+
+
